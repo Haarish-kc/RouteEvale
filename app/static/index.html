@@ -221,6 +221,8 @@
           <option value="always_cheap">always_cheap</option>
           <option value="always_strong">always_strong</option>
         </select>
+        <label for="apiKey">Gateway API Key (optional, if <code>GATEWAY_API_KEY</code> is set)</label>
+        <input id="apiKey" type="password" placeholder="Leave blank if not required" style="width:100%;background:#0f172a;color:var(--text);padding:8px 12px;margin-bottom:12px;border-radius:8px;border:1px solid var(--border);font:inherit;" />
         <button id="sendBtn" onclick="sendChat()">Send Request</button>
         <div id="chatOutput" style="margin-top: 14px; display: none;">
           <div class="row" id="chatMeta"></div>
@@ -265,15 +267,27 @@
         .replace(/>/g, "&gt;");
     }
 
+    function cleanLatex(str) {
+      return str
+        .replace(/\\\[([\s\S]*?)\\\]/g, "$1")
+        .replace(/\\\(([\s\S]*?)\\\)/g, "$1")
+        .replace(/\\boxed\{([^{}]+)\}/g, "**$1**")
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1) / ($2)")
+        .replace(/\\times/g, "×")
+        .replace(/\\cdot/g, "·")
+        .replace(/\^\{([^{}]+)\}/g, "^$1");
+    }
+
     function inlineFormat(str) {
       return str
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/\^(\d+)/g, "<sup>$1</sup>");
     }
 
     function renderMarkdown(raw) {
-      const escaped = escapeHtml(raw || "");
+      const escaped = escapeHtml(cleanLatex(raw || ""));
       const blocks = [];
       const text = escaped.replace(/```[\w]*\n([\s\S]*?)```/g, (_, code) => {
         const idx = blocks.length;
@@ -412,10 +426,14 @@
       meta.innerHTML = "";
       text.textContent = "Waiting for response...";
 
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const headers = { "Content-Type": "application/json" };
+      if (apiKey) headers["X-API-Key"] = apiKey;
+
       try {
         const res = await fetch("/v1/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({ messages: [{ role: "user", content: prompt }], policy })
         });
         const data = await res.json();
@@ -424,6 +442,7 @@
           text.textContent = JSON.stringify(data, null, 2);
         } else {
           const r = data.route;
+          const fromTier = r.tier === "strong" ? "cheap" : "strong";
           meta.innerHTML = `
             <span class="badge info">tier: ${r.tier}</span>
             <span class="badge">${r.model}</span>
@@ -431,7 +450,7 @@
             <span class="badge">$${Number(r.cost_usd).toFixed(6)}</span>
             <span class="badge">${Number(r.latency_ms).toFixed(1)} ms</span>
             ${r.cached ? '<span class="badge ok">cached</span>' : ''}
-            ${r.fallback ? '<span class="badge warn">fallback</span>' : ''}
+            ${r.fallback ? `<span class="badge warn">fallback: ${fromTier} → ${r.tier}</span>` : ''}
           `;
           text.innerHTML = data.text ? renderMarkdown(data.text) : "<p>(empty response)</p>";
         }
