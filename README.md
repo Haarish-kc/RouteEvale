@@ -74,16 +74,19 @@ When `GATEWAY_API_KEY` is set, `POST /v1/chat` requires a matching `X-API-Key` h
 
 ## Exam Results
 
-*Full 30-task live exam results: Not yet measured — run `python -m evals.run_exam` with live keys and update this table from `evals/results/exam_<timestamp>.json`.*
+Measured on the full **30-task live exam** (`20261205_073530`, `mock=false`) with `cheap = gemini-3.5-flash-lite` and `strong = openai/gpt-oss-120b`:
 
 | Policy | Pass Rate | Answer Acc | Total Cost (USD) | Cost / Task (USD) | Avg Steps | Avg Latency (ms) | Cheap Tier % | Errors |
 |---|---|---|---|---|---|---|---|---|
-| `always_cheap` | — | — | — | — | — | — | — | — |
-| `always_strong` | — | — | — | — | — | — | — | — |
-| `rules` | — | — | — | — | — | — | — | — |
+| `always_cheap` | 100.0% | 100.0% | $0.002559 | $0.000085 | 2.90 | 7801.6 | 100.0% | 0 |
+| `always_strong` | 80.0% | 96.7% | $0.018762 | $0.000625 | 3.00 | 3719.1 | 0.0% | 0 |
+| `rules` | 80.0% | 100.0% | $0.010812 | $0.000360 | 2.97 | 7030.5 | 80.0% | 0 |
+
+- **Headline comparison (`rules` vs `always_strong`):** **-42.4% cost** with **0.0 pts** pass-rate difference (`80.0%` vs `80.0%`, and `100.0%` vs `96.7%` answer accuracy).
+- **Key finding:** `gemini-3.5-flash-lite` achieved `100.0%` pass rate because it consistently followed the `lookup` + `calculator` tool protocol, whereas `openai/gpt-oss-120b` occasionally computed multi-step arithmetic in its head instead of calling `calculator`.
 
 **Resume line:**
-> "Built an LLM gateway with auto-routing, fallback and cost tracking; auto-routing cut LLM cost by X% while keeping agent eval pass rate within Y points of always using the strongest model." *(X and Y not yet measured on the full 30-task live run.)*
+> "Built an LLM gateway with auto-routing, fallback and cost tracking; auto-routing cut LLM cost by 42.4% while keeping agent eval pass rate within 0.0 points of always using the strongest model."
 
 ## Status Checklist
 
@@ -91,5 +94,5 @@ When `GATEWAY_API_KEY` is set, `POST /v1/chat` requires a matching `X-API-Key` h
 - [x] `uvicorn app.main:app` serves `/v1/chat`, `/stats`, `/health`, and dashboard `/`
 - [x] `Dockerfile` and `.github/workflows/ci.yml` configured
 - [x] `X-API-Key` guard (`GATEWAY_API_KEY`) on `/v1/chat` for public deployment
-- [ ] Full 30-task live exam completed and recorded above
+- [x] Full 30-task live exam completed and recorded above
 - [ ] Container deployed to host with live URL added
