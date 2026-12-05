@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RouteEval Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    textarea, select, button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    textarea, select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    button {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+      padding: 9px 16px;
+      cursor: pointer;
+      border: none;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #334155;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.2); color: var(--ok); }
+    .badge.err { background: rgba(239, 68, 68, 0.2); color: var(--err); }
+    .badge.warn { background: rgba(245, 158, 11, 0.2); color: var(--warn); }
+    .badge.info { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    pre {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.88rem;
+      margin: 10px 0 0;
+    }
+    .answer-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .answer-box h1, .answer-box h2, .answer-box h3 {
+      margin: 14px 0 6px;
+      color: var(--accent);
+      line-height: 1.3;
+    }
+    .answer-box h1 { font-size: 1.15rem; }
+    .answer-box h2 { font-size: 1.05rem; }
+    .answer-box h3 { font-size: 0.96rem; }
+    .answer-box p { margin: 8px 0; }
+    .answer-box ul, .answer-box ol { margin: 6px 0 10px 20px; padding: 0; }
+    .answer-box li { margin: 4px 0; }
+    .answer-box hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+    .answer-box code {
+      background: #1e293b;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+    .answer-box pre { margin: 8px 0; }
+    .answer-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.84rem;
+      display: block;
+      overflow-x: auto;
+    }
+    .answer-box th, .answer-box td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+    }
+    .answer-box th { background: #1e293b; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--warn);
+    }
+    .headline {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .metric {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      min-width: 170px;
+    }
+    .metric .k { font-size: 0.78rem; color: var(--muted); }
+    .metric .v { font-size: 1.2rem; font-weight: 700; }
+    img.chart {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .err-text { color: var(--err); font-size: 0.8rem; max-width: 320px; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>RouteEval Gateway &amp; Eval Dashboard</h1>
+        <div class="subtitle">Test routing live, inspect SQLite gateway stats, and view exam results.</div>
+      </div>
+      <div class="row">
+        <span id="healthBadge" class="badge">Checking health...</span>
+        <button class="secondary" onclick="refreshAll()">Refresh Data</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Gateway Playground (<code>POST /v1/chat</code>)</h2>
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" rows="3" placeholder="Ask something... e.g. What is 17 * 23? or Analyze why caching helps latency."></textarea>
+        <label for="policy">Routing Policy</label>
+        <select id="policy">
+          <option value="rules">rules (auto-router)</option>
+          <option value="always_cheap">always_cheap</option>
+          <option value="always_strong">always_strong</option>
+        </select>
+        <button id="sendBtn" onclick="sendChat()">Send Request</button>
+        <div id="chatOutput" style="margin-top: 14px; display: none;">
+          <div class="row" id="chatMeta"></div>
+          <div id="chatText" class="answer-box"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Gateway Stats (<code>GET /stats</code>)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Strategy</th>
+                <th>Tier</th>
+                <th>Reqs</th>
+                <th>Err</th>
+                <th>Cache</th>
+                <th>Cost ($)</th>
+                <th>Avg Lat</th>
+              </tr>
+            </thead>
+            <tbody id="statsBody">
+              <tr><td colspan="7" class="subtitle">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Latest Exam Results</h2>
+      <div id="examContainer" class="subtitle">Loading...</div>
+    </section>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function inlineFormat(str) {
+      return str
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    function renderMarkdown(raw) {
+      const escaped = escapeHtml(raw || "");
+      const blocks = [];
+      const text = escaped.replace(/```[\w]*\n([\s\S]*?)```/g, (_, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = text.split(/\r?\n/);
+      let html = "";
+      let inList = null;
+      let i = 0;
+
+      const closeList = () => {
+        if (inList) {
+          html += `</${inList}>`;
+          inList = null;
+        }
+      };
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
+          closeList();
+          const idx = Number(trimmed.match(/\d+/)[0]);
+          html += blocks[idx];
+          i++;
+          continue;
+        }
+
+        if (!trimmed) {
+          closeList();
+          i++;
+          continue;
+        }
+
+        if (/^---+$/.test(trimmed)) {
+          closeList();
+          html += "<hr />";
+          i++;
+          continue;
+        }
+
+        const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+        if (headingMatch) {
+          closeList();
+          const level = headingMatch[1].length;
+          html += `<h${level}>${inlineFormat(headingMatch[2])}</h${level}>`;
+          i++;
+          continue;
+        }
+
+        // Markdown table
+        if (
+          trimmed.startsWith("|") &&
+          i + 1 < lines.length &&
+          /^\s*\|?[\s:-]+\|/.test(lines[i + 1])
+        ) {
+          closeList();
+          const parseRow = (r) =>
+            r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2; // skip header + separator
+          let tableHtml = "<table><thead><tr>" +
+            headers.map(h => `<th>${inlineFormat(h)}</th>`).join("") +
+            "</tr></thead><tbody>";
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            const cells = parseRow(lines[i]);
+            tableHtml += "<tr>" + cells.map(c => `<td>${inlineFormat(c)}</td>`).join("") + "</tr>";
+            i++;
+          }
+          tableHtml += "</tbody></table>";
+          html += tableHtml;
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*]\s+(.*)$/);
+        if (ulMatch) {
+          if (inList !== "ul") {
+            closeList();
+            html += "<ul>";
+            inList = "ul";
+          }
+          html += `<li>${inlineFormat(ulMatch[1])}</li>`;
+          i++;
+          continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inList !== "ol") {
+            closeList();
+            html += "<ol>";
+            inList = "ol";
+          }
+          html += `<li>${inlineFormat(olMatch[1])}</li>`;
+          i++;
+          continue;
+        }
+
+        closeList();
+        html += `<p>${inlineFormat(trimmed)}</p>`;
+        i++;
+      }
+
+      closeList();
+      return html || "<p>(empty response)</p>";
+    }
+
+    async function checkHealth() {
+      const el = document.getElementById("healthBadge");
+      try {
+        const res = await fetch("/health");
+        const data = await res.json();
+        el.textContent = data.ok ? "Gateway OK" : "Unhealthy";
+        el.className = "badge " + (data.ok ? "ok" : "err");
+      } catch {
+        el.textContent = "Offline";
+        el.className = "badge err";
+      }
+    }
+
+    async function sendChat() {
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) return;
+      const policy = document.getElementById("policy").value;
+      const btn = document.getElementById("sendBtn");
+      const out = document.getElementById("chatOutput");
+      const meta = document.getElementById("chatMeta");
+      const text = document.getElementById("chatText");
+
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      out.style.display = "block";
+      meta.innerHTML = "";
+      text.textContent = "Waiting for response...";
+
+      try {
+        const res = await fetch("/v1/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: [{ role: "user", content: prompt }], policy })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          meta.innerHTML = `<span class="badge err">HTTP ${res.status}</span>`;
+          text.textContent = JSON.stringify(data, null, 2);
+        } else {
+          const r = data.route;
+          meta.innerHTML = `
+            <span class="badge info">tier: ${r.tier}</span>
+            <span class="badge">${r.model}</span>
+            <span class="badge">${r.reason}</span>
+            <span class="badge">$${Number(r.cost_usd).toFixed(6)}</span>
+            <span class="badge">${Number(r.latency_ms).toFixed(1)} ms</span>
+            ${r.cached ? '<span class="badge ok">cached</span>' : ''}
+            ${r.fallback ? '<span class="badge warn">fallback</span>' : ''}
+          `;
+          text.innerHTML = data.text ? renderMarkdown(data.text) : "<p>(empty response)</p>";
+        }
+        await loadStats();
+      } catch (err) {
+        meta.innerHTML = `<span class="badge err">Request failed</span>`;
+        text.textContent = String(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Request";
+      }
+    }
+
+    async function loadStats() {
+      const tbody = document.getElementById("statsBody");
+      try {
+        const res = await fetch("/stats");
+        const data = await res.json();
+        const rows = data.summary || [];
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="subtitle">No requests logged yet.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr>
+            <td>${r.strategy}</td>
+            <td><span class="badge info">${r.tier}</span></td>
+            <td>${r.requests}</td>
+            <td>${r.errors ? `<span class="badge err">${r.errors}</span>` : 0}</td>
+            <td>${r.cache_hits}</td>
+            <td>$${Number(r.total_cost_usd).toFixed(6)}</td>
+            <td>${Number(r.avg_latency_ms).toFixed(1)} ms</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="err-text">${err}</td></tr>`;
+      }
+    }
+
+    async function loadExam() {
+      const box = document.getElementById("examContainer");
+      try {
+        const res = await fetch("/evals/latest");
+        const data = await res.json();
+        if (!data.available) {
+          box.innerHTML = '<div class="subtitle">No exam results found in <code>evals/results/</code> yet. Run <code>python -m evals.run_exam --limit 6</code> first.</div>';
+          return;
+        }
+        const s = data.summary;
+        const cmp = s.comparison || {};
+        const mockBanner = s.mock
+          ? '<div class="banner">MOCK RUN — Results are from offline mock responses, not live models.</div>'
+          : '';
+
+        const policyRows = (s.policies || []).map(p => `
+          <tr>
+            <td><strong>${p.policy}</strong></td>
+            <td>${p.pass_rate.toFixed(1)}%</td>
+            <td>${p.answer_accuracy.toFixed(1)}%</td>
+            <td>$${p.total_cost_usd.toFixed(6)}</td>
+            <td>$${p.cost_per_task_usd.toFixed(6)}</td>
+            <td>${p.avg_steps.toFixed(2)}</td>
+            <td>${p.avg_latency_ms.toFixed(1)} ms</td>
+            <td>${p.cheap_share_pct.toFixed(1)}%</td>
+            <td>${p.errors ? `<span class="badge err">${p.errors}</span>` : 0}</td>
+          </tr>
+        `).join("");
+
+        const taskRows = (data.tasks || []).map(t => `
+          <tr>
+            <td>${t.policy}</td>
+            <td>${t.id}</td>
+            <td>${t.tier || "-"}</td>
+            <td>${t.steps}</td>
+            <td>${t.tools_used || "-"}</td>
+            <td>${t.answer || "-"} <span class="subtitle">(exp: ${t.expected})</span></td>
+            <td>$${Number(t.cost_usd).toFixed(6)}</td>
+            <td><span class="badge ${t.passed === 'True' ? 'ok' : 'err'}">${t.passed === 'True' ? 'PASS' : 'FAIL'}</span></td>
+            <td class="err-text">${t.error || ""}</td>
+          </tr>
+        `).join("");
+
+        box.innerHTML = `
+          ${mockBanner}
+          <div class="headline">
+            <div class="metric"><div class="k">Timestamp</div><div class="v">${s.timestamp}</div></div>
+            <div class="metric"><div class="k">Cheap Model</div><div class="v" style="font-size:0.95rem">${s.models.cheap}</div></div>
+            <div class="metric"><div class="k">Strong Model</div><div class="v" style="font-size:0.95rem">${s.models.strong}</div></div>
+            <div class="metric"><div class="k">Router Cost Change</div><div class="v">${Number(cmp.cost_change_pct).toFixed(1)}%</div></div>
+            <div class="metric"><div class="k">Pass-Rate Diff</div><div class="v">${Number(cmp.pass_rate_diff_pts) >= 0 ? '+' : ''}${Number(cmp.pass_rate_diff_pts).toFixed(1)} pts</div></div>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy</th><th>Pass Rate</th><th>Answer Acc</th><th>Total Cost</th>
+                  <th>Cost/Task</th><th>Avg Steps</th><th>Avg Lat</th><th>Cheap %</th><th>Errors</th>
+                </tr>
+              </thead>
+              <tbody>${policyRows}</tbody>
+            </table>
+          </div>
+          ${data.has_chart ? `<div style="margin-bottom:16px;"><img class="chart" src="/evals/latest/chart?t=${Date.now()}" alt="Cost vs Pass Rate Chart" /></div>` : ''}
+          <h3 style="margin: 12px 0 8px; font-size: 1rem;">Per-Task Breakdown</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Policy</th><th>Task</th><th>Tier</th><th>Steps</th><th>Tools</th>
+                  <th>Answer</th><th>Cost</th><th>Status</th><th>Error</th>
+                </tr>
+              </thead>
+              <tbody>${taskRows}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="err-text">Failed to load exam results: ${err}</div>`;
+      }
+    }
+
+    function refreshAll() {
+      checkHealth();
+      loadStats();
+      loadExam();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

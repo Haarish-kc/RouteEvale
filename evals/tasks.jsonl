@@ -1,0 +1,30 @@
+{"id": "calc_01", "kind": "calc", "task": "What is 17 * 23?", "expected": 391, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_02", "kind": "calc", "task": "What is (125 + 75) / 4?", "expected": 50.0, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_03", "kind": "calc", "task": "What is 15% of 840?", "expected": 126.0, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_04", "kind": "calc", "task": "What is 90 / 4?", "expected": 22.5, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_05", "kind": "calc", "task": "What is 2 to the power of 10?", "expected": 1024, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_06", "kind": "calc", "task": "What is 456 - 189?", "expected": 267, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_07", "kind": "calc", "task": "What is 38 * 14 + 22?", "expected": 554, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_08", "kind": "calc", "task": "What is 1024 // 15?", "expected": 68, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_09", "kind": "calc", "task": "What is 97 % 12?", "expected": 1, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "calc_10", "kind": "calc", "task": "What is (64 * 12) - 108?", "expected": 660, "required_tools": ["calculator"], "min_steps": 2}
+{"id": "lookup_01", "kind": "lookup", "task": "What is the price of a widget?", "expected": 25, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_02", "kind": "lookup", "task": "What is the price of a gadget?", "expected": 40, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_03", "kind": "lookup", "task": "How many widgets do we have in stock?", "expected": 120, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_04", "kind": "lookup", "task": "How many gadgets do we have in stock?", "expected": 75, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_05", "kind": "lookup", "task": "How many engineers do we have?", "expected": 22, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_06", "kind": "lookup", "task": "How many sales employees do we have?", "expected": 14, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_07", "kind": "lookup", "task": "What is the salary of an engineer?", "expected": 50000, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "lookup_08", "kind": "lookup", "task": "What is our shipping fee?", "expected": 60, "required_tools": ["lookup"], "min_steps": 2}
+{"id": "multi_01", "kind": "multi_step", "task": "What do 12 widgets cost in total?", "expected": 300, "required_tools": ["lookup", "calculator"], "min_steps": 3}
+{"id": "multi_02", "kind": "multi_step", "task": "What do 5 gadgets and 3 widgets cost together?", "expected": 275, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_03", "kind": "multi_step", "task": "What is the monthly payroll of the engineering team?", "expected": 1100000, "required_tools": ["lookup", "calculator"], "min_steps": 3}
+{"id": "multi_04", "kind": "multi_step", "task": "What do 10 gadgets cost after adding the tax rate?", "expected": 472.0, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_05", "kind": "multi_step", "task": "What do 4 widgets cost including the shipping fee?", "expected": 160, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_06", "kind": "multi_step", "task": "What is the combined monthly payroll of engineering and sales?", "expected": 1590000, "required_tools": ["lookup", "calculator"], "min_steps": 6}
+{"id": "multi_07", "kind": "multi_step", "task": "What is the total value of all widgets and gadgets in stock?", "expected": 6000, "required_tools": ["lookup", "calculator"], "min_steps": 6}
+{"id": "multi_08", "kind": "multi_step", "task": "What is the monthly payroll of the sales team?", "expected": 490000, "required_tools": ["lookup", "calculator"], "min_steps": 3}
+{"id": "multi_09", "kind": "multi_step", "task": "What do 8 gadgets cost including the shipping fee?", "expected": 380, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_10", "kind": "multi_step", "task": "If we sell half of our widgets in stock, how much revenue is that?", "expected": 1500.0, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_11", "kind": "multi_step", "task": "What do 6 widgets cost after adding the tax rate?", "expected": 177.0, "required_tools": ["lookup", "calculator"], "min_steps": 4}
+{"id": "multi_12", "kind": "multi_step", "task": "How many total employees work in engineering and sales?", "expected": 36, "required_tools": ["lookup", "calculator"], "min_steps": 4}
