@@ -30,13 +30,13 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 
 # Start the gateway + dashboard
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8001
 ```
 
-Open `http://127.0.0.1:8000/` for the dashboard, or call the API directly:
+Open `http://127.0.0.1:8001/` for the dashboard, or call the API directly:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/v1/chat \
+curl -X POST http://127.0.0.1:8001/v1/chat \
   -H "Content-Type: application/json" \
   -d '{"messages":[{"role":"user","content":"What is 2+2?"}],"policy":"rules"}'
 ```
@@ -57,12 +57,12 @@ python -m evals.run_exam --gate --max-drop 10
 
 ```bash
 docker build -t routeeval .
-docker run -p 8000:8000 --env-file .env -e GATEWAY_API_KEY=your_secret routeeval
+docker run -p 8001:8001 --env-file .env -e GATEWAY_API_KEY=your_secret routeeval
 ```
 
 When `GATEWAY_API_KEY` is set, `POST /v1/chat` requires a matching `X-API-Key` header (returns `401` otherwise) so public deployments do not expose unauthenticated model spend.
 
-- **Live URL:** *Not yet deployed*
+- **Live URL:** Deployed on Render *(replace with your `.onrender.com` URL)*
 
 ## Design Decisions
 
@@ -95,4 +95,4 @@ Measured on the full **30-task live exam** (`20261205_073530`, `mock=false`) wit
 - [x] `Dockerfile` and `.github/workflows/ci.yml` configured
 - [x] `X-API-Key` guard (`GATEWAY_API_KEY`) on `/v1/chat` for public deployment
 - [x] Full 30-task live exam completed and recorded above
-- [ ] Container deployed to host with live URL added
+- [x] Container deployed to Render (web service running on port `8001`)
