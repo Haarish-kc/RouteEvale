@@ -62,7 +62,7 @@ docker run -p 8001:8001 --env-file .env -e GATEWAY_API_KEY=your_secret routeeval
 
 When `GATEWAY_API_KEY` is set, `POST /v1/chat` requires a matching `X-API-Key` header (returns `401` otherwise) so public deployments do not expose unauthenticated model spend.
 
-- **Live URL:** Deployed on Render *('https://routeevale.onrender.com/')*
+- **Live URL:** https://routeevale.onrender.com/
 
 ## Design Decisions
 
