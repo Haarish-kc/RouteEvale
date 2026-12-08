@@ -1,0 +1,50 @@
+{
+  "timestamp": "20261208_051036",
+  "mock": false,
+  "models": {
+    "cheap": "gemini-3.5-flash-lite",
+    "strong": "openai/gpt-oss-120b"
+  },
+  "policies": [
+    {
+      "policy": "always_cheap",
+      "tasks": 30,
+      "pass_rate": 100.0,
+      "answer_accuracy": 100.0,
+      "total_cost_usd": 0.0025859000000000004,
+      "cost_per_task_usd": 8.619666666666668e-05,
+      "avg_steps": 2.933333333333333,
+      "avg_latency_ms": 13255.598983333372,
+      "cheap_share_pct": 100.0,
+      "errors": 0
+    },
+    {
+      "policy": "always_strong",
+      "tasks": 30,
+      "pass_rate": 80.0,
+      "answer_accuracy": 86.66666666666667,
+      "total_cost_usd": 0.02262617,
+      "cost_per_task_usd": 0.0007542056666666667,
+      "avg_steps": 3.3333333333333335,
+      "avg_latency_ms": 4501.06470333335,
+      "cheap_share_pct": 0.0,
+      "errors": 1
+    },
+    {
+      "policy": "rules",
+      "tasks": 30,
+      "pass_rate": 86.66666666666667,
+      "answer_accuracy": 93.33333333333333,
+      "total_cost_usd": 0.0128865,
+      "cost_per_task_usd": 0.00042955,
+      "avg_steps": 3.2333333333333334,
+      "avg_latency_ms": 10027.553166666637,
+      "cheap_share_pct": 80.0,
+      "errors": 1
+    }
+  ],
+  "comparison": {
+    "cost_change_pct": -43.04603916615141,
+    "pass_rate_diff_pts": 6.666666666666671
+  }
+}

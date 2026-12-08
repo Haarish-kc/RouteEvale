@@ -74,19 +74,19 @@ When `GATEWAY_API_KEY` is set, `POST /v1/chat` requires a matching `X-API-Key` h
 
 ## Exam Results
 
-Measured on the full **30-task live exam** (`20261205_073530`, `mock=false`) with `cheap = gemini-3.5-flash-lite` and `strong = openai/gpt-oss-120b`:
+Measured on the full **30-task live exam** (`20261208_051036`, `mock=false`) with `cheap = gemini-3.5-flash-lite` and `strong = openai/gpt-oss-120b`:
 
 | Policy | Pass Rate | Answer Acc | Total Cost (USD) | Cost / Task (USD) | Avg Steps | Avg Latency (ms) | Cheap Tier % | Errors |
 |---|---|---|---|---|---|---|---|---|
-| `always_cheap` | 100.0% | 100.0% | $0.002559 | $0.000085 | 2.90 | 7801.6 | 100.0% | 0 |
-| `always_strong` | 80.0% | 96.7% | $0.018762 | $0.000625 | 3.00 | 3719.1 | 0.0% | 0 |
-| `rules` | 80.0% | 100.0% | $0.010812 | $0.000360 | 2.97 | 7030.5 | 80.0% | 0 |
+| `always_cheap` | 100.0% | 100.0% | $0.002586 | $0.000086 | 2.93 | 13255.6 | 100.0% | 0 |
+| `always_strong` | 80.0% | 86.7% | $0.022626 | $0.000754 | 3.33 | 4501.1 | 0.0% | 1 |
+| `rules` | 86.7% | 93.3% | $0.012887 | $0.000430 | 3.23 | 10027.6 | 80.0% | 1 |
 
-- **Headline comparison (`rules` vs `always_strong`):** **-42.4% cost** with **0.0 pts** pass-rate difference (`80.0%` vs `80.0%`, and `100.0%` vs `96.7%` answer accuracy).
+- **Headline comparison (`rules` vs `always_strong`):** **-43.0% cost** with **+6.7 pts** pass-rate difference (`86.7%` vs `80.0%`, and `93.3%` vs `86.7%` answer accuracy).
 - **Key finding:** `gemini-3.5-flash-lite` achieved `100.0%` pass rate because it consistently followed the `lookup` + `calculator` tool protocol, whereas `openai/gpt-oss-120b` occasionally computed multi-step arithmetic in its head instead of calling `calculator`.
 
 **Resume line:**
-> "Built an LLM gateway with auto-routing, fallback and cost tracking; auto-routing cut LLM cost by 42.4% while keeping agent eval pass rate within 0.0 points of always using the strongest model."
+> "Built an LLM gateway with auto-routing, fallback and cost tracking; auto-routing cut LLM cost by 43.0% while keeping agent eval pass rate 6.7 points above always using the strongest model."
 
 ## Status Checklist
 
